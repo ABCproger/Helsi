@@ -1,0 +1,6 @@
+﻿services:
+  helsi:
+    image: helsi
+    build:
+      context: .
+      dockerfile: Helsi/Dockerfile
