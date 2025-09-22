@@ -7,6 +7,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		compose.yaml = compose.yaml
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helsi.Application", "Helsi.Application\Helsi.Application.csproj", "{D9D70F7B-E81C-4872-920F-51CC16B12A65}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helsi.Domain", "Helsi.Domain\Helsi.Domain.csproj", "{5A4E2F77-395F-48BC-968B-CDC61E52F073}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helsi.Infrastructure", "Helsi.Infrastructure\Helsi.Infrastructure.csproj", "{7A37E69D-5793-4116-98DB-49D774318B8C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helsi.Shared", "Helsi.Shared\Helsi.Shared.csproj", "{BAEC466B-F1E4-4553-9E7E-6841B550287D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -17,5 +25,21 @@ Global
 		{CC70AEAD-8C8E-4CC1-8912-B61F2F529020}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CC70AEAD-8C8E-4CC1-8912-B61F2F529020}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CC70AEAD-8C8E-4CC1-8912-B61F2F529020}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D9D70F7B-E81C-4872-920F-51CC16B12A65}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D9D70F7B-E81C-4872-920F-51CC16B12A65}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D9D70F7B-E81C-4872-920F-51CC16B12A65}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D9D70F7B-E81C-4872-920F-51CC16B12A65}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5A4E2F77-395F-48BC-968B-CDC61E52F073}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5A4E2F77-395F-48BC-968B-CDC61E52F073}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5A4E2F77-395F-48BC-968B-CDC61E52F073}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5A4E2F77-395F-48BC-968B-CDC61E52F073}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A37E69D-5793-4116-98DB-49D774318B8C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A37E69D-5793-4116-98DB-49D774318B8C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A37E69D-5793-4116-98DB-49D774318B8C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A37E69D-5793-4116-98DB-49D774318B8C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BAEC466B-F1E4-4553-9E7E-6841B550287D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BAEC466B-F1E4-4553-9E7E-6841B550287D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BAEC466B-F1E4-4553-9E7E-6841B550287D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BAEC466B-F1E4-4553-9E7E-6841B550287D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
