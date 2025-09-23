@@ -26,7 +26,6 @@ public sealed record TaskListName
         {
             throw new DomainException("Task list name must be 1..255 characters.");
         }
-           
     }
 
     public override string ToString() => Value;
