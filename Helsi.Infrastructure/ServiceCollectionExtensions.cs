@@ -26,7 +26,7 @@ public static class ServiceCollectionExtensions
             cm.AutoMap();
             cm.MapIdProperty(t => t.Id);
             cm.MapField(t => t.SharedUsers)
-                .SetSerializer(new EnumerableInterfaceImplementerSerializer<IReadOnlyCollection<UserId>, UserId>(new UserIdSerializer()));
+                .SetSerializer(new EnumerableInterfaceImplementerSerializer<HashSet<UserId>, UserId>(new UserIdSerializer()));
         });
         
         services.AddScoped<IMongoContext, MongoContext>();

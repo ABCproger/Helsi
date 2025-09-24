@@ -6,12 +6,11 @@ namespace Helsi.Domain.TaskLists;
 
 public sealed class TaskList
 {
-    private readonly HashSet<UserId> _sharedUsers;
     public TaskListId Id { get; private set; }
     public UserId OwnerId { get; private set; }
     public TaskListName Name { get; private set; }
     public DateTime CreatedAt { get; private set; }
-    public IReadOnlyCollection<UserId> SharedUsers => _sharedUsers;
+    public HashSet<UserId> SharedUsers { get; private set; }
 
     private TaskList() { }
 
@@ -21,15 +20,26 @@ public sealed class TaskList
         OwnerId = ownerId;
         Name = name;
         CreatedAt = DateTime.UtcNow;
-        _sharedUsers = new HashSet<UserId>();
+        SharedUsers = new HashSet<UserId>();
     }
     
-    public static TaskList Create(TaskListName name, UserId ownerId)
+    public static Result<TaskList> Create(string nameValue, Guid ownerGuid)
     {
-        ArgumentNullException.ThrowIfNull(name, nameof(name));
-        ArgumentNullException.ThrowIfNull(ownerId, nameof(ownerId));
+        var nameResult = TaskListName.Create(nameValue);
+        if (nameResult.IsFailure)
+        {
+            return Result.Failure<TaskList>(nameResult.Error);
+        }
+           
 
-        return new TaskList(TaskListId.New(), ownerId, name);
+        var ownerResult = UserId.Create(ownerGuid);
+        if (ownerResult.IsFailure)
+        {
+            return Result.Failure<TaskList>(ownerResult.Error);
+        }
+
+        var taskList = new TaskList(TaskListId.New(), ownerResult.Value, nameResult.Value);
+        return Result.Success(taskList);
     }
 
     public bool CanRead(UserId userId)
@@ -38,17 +48,26 @@ public sealed class TaskList
         {
             return true;
         }
-        return _sharedUsers.Contains(userId);
+        return SharedUsers.Contains(userId);
     }
 
     public bool CanDelete(UserId userId) => OwnerId.Equals(userId);
     
-    public void UpdateName(string newName)
+    public Result UpdateName(string newName)
     {
-        Name.Rename(newName);
+        return Name.Rename(newName);
     }
-    
-    public bool ShareWithUser(UserId userId) => _sharedUsers.Add(userId);
+
+    public Result ShareWithUser(UserId userId)
+    {
+        if (!SharedUsers.Add(userId))
+        {
+            return Result.Failure(Error.Conflict(
+                "TaskList.SharedUsers.Duplicate",
+                $"User {userId.Value} is already shared."));
+        }
+        return Result.Success();
+    } 
     
     public Result RemoveUserShare(UserId userId)
     {
@@ -56,10 +75,10 @@ public sealed class TaskList
         {
             return Result.Failure(Error.Conflict("TaskList.RemoveOwner", "Cannot remove the owner from the task list."));
         }
-        var isRemoved = _sharedUsers.Remove(userId);
-        if (isRemoved)
+        var isRemoved = SharedUsers.Remove(userId);
+        if (!isRemoved)
         {
-            return Result.Failure(Error.NotFound("TaskList.SharedUser", "User not found in shared users."));
+            return Result.Failure(Error.NotFound("TaskList.SharedUser", $"User {userId} not found in shared users."));
         }
         return Result.Success();
     }

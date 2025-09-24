@@ -10,7 +10,14 @@ public class TaskListIdSerializer : SerializerBase<TaskListId>
     public override TaskListId Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
         var guid = context.Reader.ReadBinaryData().ToGuid();
-        return TaskListId.Create(guid);
+        var result = TaskListId.Create(guid);
+
+        if (result.IsFailure)
+        {
+            throw new BsonSerializationException($"Failed to deserialize TaskListId from GUID '{guid}': {result.Error}");
+        }
+
+        return result.Value;
     }
 
     public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, TaskListId value)

@@ -1,4 +1,5 @@
-﻿using Helsi.Domain.Exceptions;
+﻿using Helsi.Domain.Abstractions;
+using Helsi.Shared;
 
 namespace Helsi.Domain.TaskLists;
 
@@ -8,24 +9,40 @@ public sealed record TaskListName
 
     private TaskListName(string value) => Value = value;
     
-    public static TaskListName Create(string value)
+    public static Result<TaskListName> Create(string value)
     {
-        Validate(value);
-        return new TaskListName(value);
+        var validation = Validate(value);
+        if (validation.IsFailure)
+        {
+            return Result.Failure<TaskListName>(validation.Error);
+        }
+
+        return Result.Success(new TaskListName(value));
     }
 
-    public void Rename(string value)
+    public Result Rename(string value)
     {
-        Validate(value);
+        var validation = Validate(value);
+        if (validation.IsFailure)
+        {
+            return validation;
+        }
+
         Value = value;
+        return Result.Success();
     }
     
-    private static void Validate(string value)
+    private static Result Validate(string value)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > 255)
         {
-            throw new DomainException("Task list name must be 1..255 characters.");
+            return Result.Failure(Error.Validation(
+                "TaskListName.InvalidLength",
+                "Task list name must be 1..255 characters."
+            ));
         }
+
+        return Result.Success();
     }
 
     public override string ToString() => Value;

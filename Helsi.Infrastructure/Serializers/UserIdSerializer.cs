@@ -10,7 +10,14 @@ public class UserIdSerializer : SerializerBase<UserId>
     public override UserId Deserialize(BsonDeserializationContext context, BsonDeserializationArgs args)
     {
         var guid = context.Reader.ReadBinaryData().ToGuid();
-        return UserId.Create(guid);
+        var result = UserId.Create(guid);
+
+        if (result.IsFailure)
+        {
+            throw new BsonSerializationException($"Failed to deserialize UserId from GUID '{guid}': {result.Error}");
+        }
+
+        return result.Value;
     }
 
     public override void Serialize(BsonSerializationContext context, BsonSerializationArgs args, UserId value)

@@ -10,14 +10,19 @@ public sealed record TaskListId
 
     private TaskListId(Guid value)
     {
-        if (value == Guid.Empty)
-        {
-            throw new DomainException("TaskListId cannot be empty.");
-        }
         Value = value;
     }
 
-    public static TaskListId Create(Guid value) => new(value);
+    public static Result<TaskListId> Create(Guid value)
+    {
+        if (value == Guid.Empty)
+        {
+            return Result.Failure<TaskListId>(
+                Error.Validation("TaskListId.Empty", "TaskListId cannot be empty."));
+        }
+
+        return Result.Success(new TaskListId(value));
+    }
 
     public static TaskListId New() => new(Guid.NewGuid());
 
