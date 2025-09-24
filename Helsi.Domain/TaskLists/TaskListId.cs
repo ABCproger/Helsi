@@ -1,5 +1,4 @@
-﻿using Helsi.Domain.Abstractions;
-using Helsi.Domain.Exceptions;
+﻿using Helsi.Domain.Exceptions;
 using Helsi.Shared;
 
 namespace Helsi.Domain.TaskLists;
@@ -25,6 +24,4 @@ public sealed record TaskListId
     }
 
     public static TaskListId New() => new(Guid.NewGuid());
-
-    public override string ToString() => Value.ToString();
 }

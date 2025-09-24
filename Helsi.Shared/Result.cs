@@ -1,11 +1,10 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using Helsi.Shared;
 
-namespace Helsi.Domain.Abstractions;
+namespace Helsi.Shared;
 
 public class Result
 {
-    public Result(bool isSuccess, Error error)
+    protected Result(bool isSuccess, Error error)
     {
         if (isSuccess && error != Error.None ||
             !isSuccess && error == Error.None)
@@ -17,7 +16,7 @@ public class Result
         Error = error;
     }
 
-    public bool IsSuccess { get; }
+    protected bool IsSuccess { get; }
 
     public bool IsFailure => !IsSuccess;
 

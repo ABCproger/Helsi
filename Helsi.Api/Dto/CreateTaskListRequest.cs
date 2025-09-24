@@ -1,3 +1,3 @@
 ﻿namespace Helsi.Api.Dto;
 
-public record CreateTaskListRequest(string TaskListName);
+public record CreateTaskListRequest(string Name);

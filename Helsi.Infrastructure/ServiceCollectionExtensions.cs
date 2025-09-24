@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         BsonSerializer.RegisterSerializer(typeof(UserId), new UserIdSerializer());
         BsonSerializer.RegisterSerializer(typeof(TaskListId), new TaskListIdSerializer());
         BsonSerializer.RegisterSerializer(typeof(TaskListName), new TaskListNameSerializer());
+        BsonSerializer.RegisterSerializer(typeof(SharedUserCollection), new SharedUserCollectionSerializer());
         BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
         
         BsonClassMap.RegisterClassMap<TaskList>(cm =>
@@ -26,7 +27,7 @@ public static class ServiceCollectionExtensions
             cm.AutoMap();
             cm.MapIdProperty(t => t.Id);
             cm.MapField(t => t.SharedUsers)
-                .SetSerializer(new EnumerableInterfaceImplementerSerializer<HashSet<UserId>, UserId>(new UserIdSerializer()));
+                .SetSerializer(new EnumerableInterfaceImplementerSerializer<SharedUserCollection, UserId>(new UserIdSerializer()));
         });
         
         services.AddScoped<IMongoContext, MongoContext>();

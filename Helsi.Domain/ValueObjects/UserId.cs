@@ -1,5 +1,4 @@
-﻿using Helsi.Domain.Abstractions;
-using Helsi.Shared;
+﻿using Helsi.Shared;
 
 namespace Helsi.Domain.ValueObjects;
 
@@ -23,6 +22,4 @@ public sealed record UserId
 
         return Result.Success(new UserId(value));
     }
-
-    public override string ToString() => Value.ToString();
 }

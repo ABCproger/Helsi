@@ -1,14 +1,11 @@
-﻿using Helsi.Domain.Abstractions;
-using Helsi.Shared;
+﻿using Helsi.Shared;
 
 namespace Helsi.Domain.TaskLists;
 
 public sealed record TaskListName
 {
-    public string Value { get; private set; }
-
     private TaskListName(string value) => Value = value;
-    
+    public string Value { get; private set; }
     public static Result<TaskListName> Create(string value)
     {
         var validation = Validate(value);
@@ -44,6 +41,4 @@ public sealed record TaskListName
 
         return Result.Success();
     }
-
-    public override string ToString() => Value;
 }

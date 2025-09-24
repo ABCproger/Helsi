@@ -1,10 +1,10 @@
-﻿using Helsi.Domain.Abstractions;
+﻿using System.Collections;
 using Helsi.Domain.ValueObjects;
 using Helsi.Shared;
 
 namespace Helsi.Domain.TaskLists;
 
-public sealed class SharedUserCollection
+public sealed class SharedUserCollection : IEnumerable<UserId>
 {
     private readonly HashSet<UserId> _value;
     public IReadOnlyCollection<UserId> Value => _value;
@@ -42,5 +42,14 @@ public sealed class SharedUserCollection
     }
 
     public bool Contains(UserId userId) => _value.Contains(userId);
-    public int Count => _value.Count;
+
+    public IEnumerator<UserId> GetEnumerator()
+    {
+        return _value.GetEnumerator();
+    }
+
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
 }

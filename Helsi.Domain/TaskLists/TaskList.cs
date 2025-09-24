@@ -1,5 +1,4 @@
-﻿using Helsi.Domain.Abstractions;
-using Helsi.Domain.ValueObjects;
+﻿using Helsi.Domain.ValueObjects;
 using Helsi.Shared;
 
 namespace Helsi.Domain.TaskLists;
@@ -10,9 +9,7 @@ public sealed class TaskList
     public UserId OwnerId { get; private set; }
     public TaskListName Name { get; private set; }
     public DateTime CreatedAt { get; private set; }
-    public HashSet<UserId> SharedUsers { get; private set; }
-
-    private TaskList() { }
+    public SharedUserCollection SharedUsers { get; private set; }
 
     private TaskList(TaskListId id, UserId ownerId, TaskListName name)
     {
@@ -20,7 +17,7 @@ public sealed class TaskList
         OwnerId = ownerId;
         Name = name;
         CreatedAt = DateTime.UtcNow;
-        SharedUsers = new HashSet<UserId>();
+        SharedUsers = new SharedUserCollection();
     }
     
     public static Result<TaskList> Create(string nameValue, Guid ownerGuid)
@@ -30,8 +27,7 @@ public sealed class TaskList
         {
             return Result.Failure<TaskList>(nameResult.Error);
         }
-           
-
+        
         var ownerResult = UserId.Create(ownerGuid);
         if (ownerResult.IsFailure)
         {
@@ -42,43 +38,28 @@ public sealed class TaskList
         return Result.Success(taskList);
     }
 
-    public bool CanRead(UserId userId)
-    {
-        if (OwnerId.Equals(userId))
-        {
-            return true;
-        }
-        return SharedUsers.Contains(userId);
-    }
-
+    public bool CanModify(UserId userId) => OwnerId.Equals(userId) || SharedUsers.Contains(userId);
+    
     public bool CanDelete(UserId userId) => OwnerId.Equals(userId);
     
-    public Result UpdateName(string newName)
-    {
-        return Name.Rename(newName);
-    }
+    public Result UpdateName(string newName) => Name.Rename(newName);
 
     public Result ShareWithUser(UserId userId)
     {
-        if (!SharedUsers.Add(userId))
+        var shareResult = SharedUsers.Add(userId);
+        if (shareResult.IsFailure)
         {
-            return Result.Failure(Error.Conflict(
-                "TaskList.SharedUsers.Duplicate",
-                $"User {userId.Value} is already shared."));
+            return Result.Failure(shareResult.Error);
         }
         return Result.Success();
     } 
     
     public Result RemoveUserShare(UserId userId)
     {
-        if (userId == OwnerId)
+        var removeResult = SharedUsers.Remove(userId);
+        if (removeResult.IsFailure)
         {
-            return Result.Failure(Error.Conflict("TaskList.RemoveOwner", "Cannot remove the owner from the task list."));
-        }
-        var isRemoved = SharedUsers.Remove(userId);
-        if (!isRemoved)
-        {
-            return Result.Failure(Error.NotFound("TaskList.SharedUser", $"User {userId} not found in shared users."));
+            return Result.Failure(removeResult.Error);
         }
         return Result.Success();
     }
