@@ -1,3 +1,4 @@
+using FluentValidation.AspNetCore;
 using Helsi.Application;
 using Helsi.Infrastructure;
 
@@ -9,6 +10,7 @@ builder.Services.AddControllers();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
+builder.Services.AddFluentValidationAutoValidation();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
