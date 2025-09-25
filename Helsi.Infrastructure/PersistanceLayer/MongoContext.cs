@@ -1,6 +1,8 @@
 ﻿using System.Collections.Concurrent;
+using Helsi.Infrastructure.Settings;
 using MongoDB.Driver;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace Helsi.Infrastructure.PersistanceLayer;
 
@@ -10,15 +12,10 @@ public sealed class MongoContext : IMongoContext
     private readonly ConcurrentQueue<Func<IClientSessionHandle,Task>> _commands = new();
     private readonly MongoClient _mongoClient;
 
-    public MongoContext(IConfiguration configuration)
+    public MongoContext(IOptions<MongoSettings> settings)
     {
-        _mongoClient = new MongoClient(
-            configuration.GetSection("MongoSettings:Connection").Value
-        );
-
-        _database = _mongoClient.GetDatabase(
-            configuration.GetSection("MongoSettings:DatabaseName").Value
-        );
+        _mongoClient = new MongoClient(settings.Value.Connection);
+        _database = _mongoClient.GetDatabase(settings.Value.DatabaseName);
     }
 
     public void AddCommand(Func<IClientSessionHandle, Task> func) => _commands.Enqueue(func);

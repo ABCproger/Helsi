@@ -6,9 +6,8 @@ namespace Helsi.Application;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static void AddApplication(this IServiceCollection services)
     {
         services.AddScoped<ITaskListService, TaskListService>();
-        return services;
     }
 }

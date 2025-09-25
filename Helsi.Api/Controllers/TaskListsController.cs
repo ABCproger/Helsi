@@ -1,4 +1,5 @@
-﻿using Helsi.Api.Dto;
+﻿using Helsi.Api.Controllers.Base;
+using Helsi.Api.Dto;
 using Helsi.Application.Abstractions;
 using Helsi.Shared;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +8,7 @@ namespace Helsi.Api.Controllers;
 
 [ApiController]
 [Route("tasklists")]
-public class TaskListsController(ITaskListService taskListService) : ControllerBase
+public class TaskListsController(ITaskListService taskListService) : BaseController
 {
     [HttpPost]
     public async Task<IActionResult> Create(
@@ -15,17 +16,17 @@ public class TaskListsController(ITaskListService taskListService) : ControllerB
         [FromBody] CreateTaskListRequest request,
         CancellationToken ct)
     {
-        var taskListResult = await taskListService.CreateAsync(userId, request.Name, ct);
+        var result = await taskListService.CreateAsync(userId, request.Name, ct);
 
-        if (taskListResult.IsFailure)
+        if (result.IsFailure)
         {
-            return BadRequest(taskListResult.Error);
+            return HandleFailResult(result);
         }
 
         return CreatedAtAction(
             nameof(GetById),
-            new { taskListId = taskListResult.Value }, 
-            new { id = taskListResult.Value } 
+            new { taskListId = result.Value }, 
+            new { id = result.Value } 
         );
     }
     
@@ -36,23 +37,10 @@ public class TaskListsController(ITaskListService taskListService) : ControllerB
         [FromBody] UpdateTaskListRequest request,
         CancellationToken ct)
     {
-        var updateResult = await taskListService.UpdateAsync(userId, taskListId, request.Name, ct);
-        if (updateResult.IsFailure)
+        var result = await taskListService.UpdateAsync(userId, taskListId, request.Name, ct);
+        if (result.IsFailure)
         {
-            if (updateResult.Error.Type == ErrorType.Validation)
-            {
-                return BadRequest(updateResult.Error);
-            }
-
-            if (updateResult.Error.Type == ErrorType.NotFound)
-            {
-                return NotFound();
-            }
-
-            if (updateResult.Error.Type == ErrorType.AccessDenied)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, updateResult.Error);
-            }
+            return HandleFailResult(result);
         }
         return NoContent();
     }
@@ -66,15 +54,7 @@ public class TaskListsController(ITaskListService taskListService) : ControllerB
         var result = await taskListService.DeleteAsync(userId, taskListId, ct);
         if (result.IsFailure)
         {
-            if (result.Error.Type == ErrorType.Failure)
-            {
-                return BadRequest(result.Error);
-            }
-
-            if (result.Error.Type == ErrorType.AccessDenied)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, result.Error);
-            }
+            return HandleFailResult(result);
         }
         return NoContent();
     }
@@ -82,19 +62,14 @@ public class TaskListsController(ITaskListService taskListService) : ControllerB
     [HttpGet("{taskListId:guid}")]
     public async Task<IActionResult> GetById([FromHeader]Guid userId, Guid taskListId, CancellationToken ct)
     {
-        var listResult = await taskListService.GetByIdAsync(userId, taskListId, ct);
+        var result = await taskListService.GetByIdAsync(userId, taskListId, ct);
 
-        if (listResult.IsFailure)
+        if (result.IsFailure)
         {
-            if (listResult.Error.Type == ErrorType.NotFound)
-            {
-                return NotFound();
-            }
-            return BadRequest(listResult.Error);
+            return HandleFailResult(result);
         }
         
-        var list = listResult.Value;
-
+        var list = result.Value;
         return Ok(new TaskListDto(list.Id.Value, list.Name.Value, list.OwnerId.Value));
     }
     
@@ -105,21 +80,17 @@ public class TaskListsController(ITaskListService taskListService) : ControllerB
         [FromQuery] int size = 20,
         CancellationToken ct = default)
     {
-        var pagedResult = await taskListService.GetPagedAsync(userId, page, size, ct);
-        if (pagedResult.IsFailure)
+        var result = await taskListService.GetPagedAsync(userId, page, size, ct);
+        if (result.IsFailure)
         {
-            if (pagedResult.Error.Type == ErrorType.NotFound)
-            {
-                return NotFound(pagedResult.Error);
-            }
-            return BadRequest(pagedResult.Error);
+            return HandleFailResult(result);
         }
 
-        var items = pagedResult.Value.Items
+        var items = result.Value.Items
             .Select(x => new TaskListItemDto(x.Id.Value, x.Name.Value))
             .ToList();
 
-        return Ok(new PagedResponse<TaskListItemDto>(items, pagedResult.Value.Total, pagedResult.Value.Page, pagedResult.Value.Size));
+        return Ok(new PagedResponse<TaskListItemDto>(items, result.Value.Total, result.Value.Page, result.Value.Size));
     }
     
     [HttpPost("{taskListId:guid}/users/{addUserId:guid}")]
@@ -132,20 +103,7 @@ public class TaskListsController(ITaskListService taskListService) : ControllerB
         var result = await taskListService.AddUserAsync(userId, taskListId, addUserId, ct);
         if (result.IsFailure)
         {
-            if (result.Error.Type == ErrorType.Validation)
-            {
-                return BadRequest(result.Error);
-            }
-
-            if (result.Error.Type == ErrorType.NotFound)
-            {
-                return NotFound(result.Error);
-            }
-
-            if (result.Error.Type == ErrorType.Conflict)
-            {
-                return Conflict(result.Error);
-            }
+            return HandleFailResult(result);
         }
         return NoContent();
     }
@@ -156,23 +114,14 @@ public class TaskListsController(ITaskListService taskListService) : ControllerB
         Guid taskListId,
         CancellationToken ct)
     {
-        var sharedUsersResult = await taskListService.GetUsersAsync(userId, taskListId, ct);
+        var result = await taskListService.GetUsersAsync(userId, taskListId, ct);
 
-        if (sharedUsersResult.IsFailure)
+        if (result.IsFailure)
         {
-            if (sharedUsersResult.Error.Type == ErrorType.NotFound)
-            {
-                return NotFound();
-            }
-
-            if (sharedUsersResult.Error.Type == ErrorType.AccessDenied)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, sharedUsersResult.Error);
-            }
-            return BadRequest(sharedUsersResult.Error);
+            return HandleFailResult(result);
         }
         
-        return Ok(new TaskListSharedUsersDto(sharedUsersResult.Value));
+        return Ok(new TaskListSharedUsersDto(result.Value));
     }
     
     [HttpDelete("{taskListId:guid}/users/{removeUserId:guid}")]
@@ -182,23 +131,10 @@ public class TaskListsController(ITaskListService taskListService) : ControllerB
         Guid removeUserId,
         CancellationToken ct)
     {
-        var removeResult = await taskListService.RemoveUserAsync(userId, taskListId, removeUserId, ct);
-        if (removeResult.IsFailure)
+        var result = await taskListService.RemoveUserAsync(userId, taskListId, removeUserId, ct);
+        if (result.IsFailure)
         {
-            if(removeResult.Error.Type == ErrorType.Validation)
-            {
-                return BadRequest(removeResult.Error);
-            }
-
-            if (removeResult.Error.Type == ErrorType.NotFound)
-            {
-                return NotFound(removeResult.Error);
-            }
-
-            if (removeResult.Error.Type == ErrorType.AccessDenied)
-            {
-                return StatusCode(StatusCodes.Status403Forbidden, removeResult.Error);
-            }
+            return HandleFailResult(result);
         }
         return NoContent();
     }

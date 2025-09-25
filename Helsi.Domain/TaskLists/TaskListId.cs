@@ -1,5 +1,4 @@
-﻿using Helsi.Domain.Exceptions;
-using Helsi.Shared;
+﻿using Helsi.Shared;
 
 namespace Helsi.Domain.TaskLists;
 
