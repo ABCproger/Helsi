@@ -20,3 +20,9 @@
 2. **Clone this repository**  
    ```bash
    git clone https://github.com/ABCproger/Helsi.git
+
+3. **Configure MongoDB settings.**
+   ``` json
+   "MongoSettings": {"Connection": "YourConnection","DatabaseName": "YourDBName"
+  ```
+}
